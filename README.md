@@ -13,7 +13,7 @@ kubectl -n cicd exec cicd-0 -- cat /data/initial-admin-password
 
 | value | default | |
 |---|---|---|
-| `image.repository` / `image.tag` | `ghcr.io/songkim-cicd/songkim-cicd-core` / appVersion | where you pushed the image |
+| `image.repository` / `image.tag` | `docker.io/kimc1992/songkim-cicd` / `v18` | where you pushed the image |
 | `token` or `existingSecret` | — | login token for scripts and the cluster (required) |
 | `service.clusterIP` | `10.43.0.50` | fixed, inside your service CIDR; nodes pull images from it |
 | `service.nodePort` | empty | set (30000-32767) to also open it on every node |

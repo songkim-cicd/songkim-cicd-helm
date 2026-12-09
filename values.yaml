@@ -1,6 +1,6 @@
 image:
-  repository: ghcr.io/songkim-cicd/songkim-cicd-core
-  tag: ""                 # default: .Chart.AppVersion
+  repository: docker.io/kimc1992/songkim-cicd
+  tag: "v18"              # empty = .Chart.AppVersion
   pullPolicy: IfNotPresent
 
 # Login token for scripts / the cluster (git, registry, API). Long and random.
