@@ -1,0 +1,21 @@
+{{- if .Values.networkPolicy.enabled }}
+# Pipeline pods (same namespace) and the nodes (image pulls) may connect.
+# kubectl port-forward goes through the kubelet and is not filtered.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "cicd.name" . }}
+  labels: {{- include "cicd.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "cicd.selector" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        - ipBlock:
+            cidr: {{ .Values.networkPolicy.nodeCIDR }}
+      ports:
+        - port: {{ .Values.service.port }}
+          protocol: TCP
+{{- end }}

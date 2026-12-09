@@ -1,0 +1,40 @@
+image:
+  repository: ghcr.io/songkim-cicd/songkim-cicd-core
+  tag: ""                 # default: .Chart.AppVersion
+  pullPolicy: IfNotPresent
+
+# Login token for scripts / the cluster (git, registry, API). Long and random.
+# Or point at an existing Secret with a CICD_TOKEN key.
+token: ""
+existingSecret: ""
+
+service:
+  # Fixed so the nodes' containerd can pull from it (inside your service CIDR:
+  # k3s 10.43.0.0/16, kubeadm 10.96.0.0/12). The registry address is derived from it.
+  clusterIP: 10.43.0.50
+  port: 8080
+  # Optional: also open on every node (30000-32767). Empty = ClusterIP only (use port-forward).
+  nodePort: ""
+
+networkPolicy:
+  enabled: true
+  # Your nodes' network (lets them pull images). Must not cover the pod CIDR.
+  nodeCIDR: 192.168.0.0/16
+
+config:
+  maxParallel: 1
+  keepTags: 10
+  # Namespace pipeline pods run in. Default: the release namespace.
+  pipelineNamespace: ""
+
+# cicd applies whatever the kustomize repos say, so by default it is cluster-admin.
+rbac:
+  clusterAdmin: true
+
+persistence:
+  size: 20Gi
+  storageClass: ""
+
+resources:
+  requests: {cpu: 20m, memory: 32Mi}
+  limits: {memory: 512Mi}

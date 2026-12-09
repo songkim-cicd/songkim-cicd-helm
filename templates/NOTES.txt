@@ -1,0 +1,10 @@
+songkim-cicd is starting in namespace {{ .Release.Namespace }}.
+
+Open the UI:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "cicd.name" . }} 8080:{{ .Values.service.port }}
+  http://localhost:8080
+
+First admin password (change it on first login):
+  kubectl -n {{ .Release.Namespace }} exec {{ include "cicd.name" . }}-0 -- cat /data/initial-admin-password
+
+Nodes must allow plain-HTTP pulls from {{ .Values.service.clusterIP }}:{{ .Values.service.port }} (containerd hosts.toml / k3s registries.yaml).

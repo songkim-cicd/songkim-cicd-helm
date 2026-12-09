@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cicd.name" . }}-config
+  labels: {{- include "cicd.labels" . | nindent 4 }}
+data:
+  cicd.toml: |
+    listen = "0.0.0.0:{{ .Values.service.port }}"
+    data_dir = "/data"
+    registry_host = "{{ .Values.service.clusterIP }}:{{ .Values.service.port }}"
+    registry_insecure = true
+    internal_url = "http://{{ include "cicd.name" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}"
+    namespace = "{{ .Values.config.pipelineNamespace | default .Release.Namespace }}"
+    max_parallel = {{ .Values.config.maxParallel }}
+    keep_tags = {{ .Values.config.keepTags }}

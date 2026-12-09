@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "cicd.name" . }}
+  labels: {{- include "cicd.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "cicd.name" . }}
+  replicas: 1
+  selector:
+    matchLabels: {{- include "cicd.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "cicd.selector" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      serviceAccountName: {{ include "cicd.name" . }}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: cicd
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: CICD_CONFIG
+              value: /etc/cicd/cicd.toml
+          envFrom:
+            - secretRef: {name: {{ include "cicd.secret" . }}}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: config, mountPath: /etc/cicd}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "cicd.name" . }}-config}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.persistence.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size }}
