@@ -1,6 +1,6 @@
 image:
   repository: docker.io/kimc1992/songkim-cicd
-  tag: "v18"              # empty = .Chart.AppVersion
+  tag: ""                 # default: .Chart.AppVersion
   pullPolicy: IfNotPresent
 
 # Login token for scripts / the cluster (git, registry, API). Long and random.
